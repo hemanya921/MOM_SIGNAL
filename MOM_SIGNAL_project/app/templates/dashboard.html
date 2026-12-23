@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="welcome-row"><div><div class="eyebrow">YOUR SPACE</div><h1>Hello, {{ user.name }}.</h1><p class="muted">A little check-in goes a long way.</p></div>
+<form method="post" action="/logout"><button class="secondary">Log out</button></form></div>
+<div class="notice"><strong>Important:</strong> This app is a personal record-keeping demo, not a medical device. It does not monitor emergencies or assess pregnancy risk.</div>
+<div class="grid">
+  <section class="panel score"><div class="eyebrow">WELLNESS CHECK-IN</div><h2>{% if score is not none %}{{ score }}/100{% else %}Not yet recorded{% endif %}</h2><p class="muted">Non-clinical demo indicator based only on the latest sleep and mood entry.</p>
+  {% if wellness %}<p>Latest mood: <b>{{ wellness.mood }}</b> · Sleep: <b>{{ wellness.sleep_hours }} hrs</b></p>{% else %}<p>Add your first daily check-in below.</p>{% endif %}</section>
+  <section class="panel"><h2>Daily check-in</h2><form method="post" action="/wellness">
+    <label>Sleep last night (hours)</label><input name="sleep_hours" type="number" min="0" max="24" step="0.5" required>
+    <label>How are you feeling?</label><select name="mood"><option>Great</option><option>Okay</option><option>Low</option><option>Anxious</option></select>
+    <label>Notes (optional)</label><textarea name="notes" rows="2" maxlength="1000" placeholder="Anything you'd like to remember"></textarea><button>Save check-in</button>
+  </form></section>
+  <section class="panel"><h2>Movement session log</h2><p class="muted">Record a session as directed by your maternity care team. This app does not interpret the count.</p>
+    <form method="post" action="/movement"><label>Movements counted</label><input name="count" type="number" min="0" max="10000" required>
+    <label>Session duration (minutes)</label><input name="duration_minutes" type="number" min="1" max="1440" required>
+    <label>Notes</label><input name="notes" maxlength="1000" placeholder="Optional"><button>Save session</button></form>
+    {% for m in movements %}<div class="list-row"><span>{{ m.count }} movements · {{ m.duration_minutes }} min</span><small>{{ m.created_at }}</small></div>{% else %}<p class="muted">No movement sessions recorded yet.</p>{% endfor %}
+  </section>
+  <section class="panel"><h2>Appointments</h2><form method="post" action="/appointments">
+    <label>Appointment</label><input name="title" required maxlength="120" placeholder="Prenatal visit">
+    <label>Date and time</label><input name="appointment_at" type="datetime-local" required>
+    <label>Notes</label><input name="notes" maxlength="1000" placeholder="Optional"><button>Add appointment</button>
+  </form>
+  {% for a in appointments %}<div class="list-row"><div><b>{{ a.title }}</b><small>{{ a.appointment_at }}</small></div><form method="post" action="/appointments/{{ a.id }}/complete"><button class="small secondary">Complete</button></form></div>{% else %}<p class="muted">No upcoming appointments.</p>{% endfor %}
+  </section>
+</div>
+<section class="panel"><h2>Recent wellness history</h2>{% for w in wellness_rows %}<div class="list-row"><span>{{ w.mood }} · {{ w.sleep_hours }} hours sleep</span><small>{{ w.created_at }}</small></div>{% else %}<p class="muted">Your saved check-ins will appear here.</p>{% endfor %}</section>
+{% endblock %}

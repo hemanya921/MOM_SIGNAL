@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-card">
+  <div class="eyebrow">WELCOME</div><h1>Care, connected.</h1>
+  <p class="muted">A simple space to record wellness, movement and appointments.</p>
+  <div class="tabs"><a class="{{ 'active' if mode == 'login' else '' }}" href="/">Log in</a><a class="{{ 'active' if mode == 'register' else '' }}" href="/register">Create account</a></div>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% if mode == 'register' %}
+  <form method="post" action="/register">
+    <label>Your name</label><input name="name" required maxlength="80" placeholder="Your name">
+    <label>Email address</label><input name="email" type="email" required placeholder="you@example.com">
+    <label>Password</label><input name="password" type="password" minlength="8" required placeholder="At least 8 characters">
+    <button>Create account</button>
+  </form>
+  {% else %}
+  <form method="post" action="/login">
+    <label>Email address</label><input name="email" type="email" required placeholder="you@example.com">
+    <label>Password</label><input name="password" type="password" required placeholder="Your password">
+    <button>Log in</button>
+  </form>
+  {% endif %}
+  <p class="tiny">Use fictional information for demonstrations. Keep real health information private.</p>
+</section>
+{% endblock %}
